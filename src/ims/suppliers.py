@@ -1,11 +1,14 @@
 """Suppliers management module for the IMS application."""
 from typing import List, Optional
+
 from . import Supplier
 from .database import get_db
+
 
 class SupplierError(Exception):
     """Base class for supplier-related errors."""
     pass
+
 
 def create_supplier(
     name: str,
@@ -26,15 +29,18 @@ def create_supplier(
         db.add(supplier)
         return supplier
 
+
 def get_supplier(supplier_id: int) -> Optional[Supplier]:
     """Get a supplier by ID."""
     with get_db() as db:
         return db.query(Supplier).filter(Supplier.id == supplier_id).first()
 
+
 def list_suppliers() -> List[Supplier]:
     """List all suppliers."""
     with get_db() as db:
         return db.query(Supplier).all()
+
 
 def search_suppliers(query: str) -> List[Supplier]:
     """Search suppliers by name or contact name."""
@@ -43,6 +49,7 @@ def search_suppliers(query: str) -> List[Supplier]:
             Supplier.name.ilike(f"%{query}%") |
             Supplier.contact_name.ilike(f"%{query}%")
         ).all()
+
 
 def update_supplier(
     supplier_id: int,
@@ -57,7 +64,7 @@ def update_supplier(
         supplier = db.query(Supplier).filter(Supplier.id == supplier_id).first()
         if not supplier:
             raise SupplierError(f"Supplier with ID {supplier_id} not found")
-        
+
         if name:
             supplier.name = name
         if contact_name is not None:
@@ -68,8 +75,9 @@ def update_supplier(
             supplier.phone = phone
         if address is not None:
             supplier.address = address
-        
+
         return supplier
+
 
 def delete_supplier(supplier_id: int) -> None:
     """Delete a supplier."""
@@ -77,5 +85,5 @@ def delete_supplier(supplier_id: int) -> None:
         supplier = db.query(Supplier).filter(Supplier.id == supplier_id).first()
         if not supplier:
             raise SupplierError(f"Supplier with ID {supplier_id} not found")
-        
+
         db.delete(supplier)

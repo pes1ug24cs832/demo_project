@@ -1,12 +1,15 @@
 """Products management module for the IMS application."""
 from typing import List, Optional
 from sqlalchemy import or_
+
 from . import Product
 from .database import get_db
+
 
 class ProductError(Exception):
     """Base class for product-related errors."""
     pass
+
 
 def create_product(
     name: str,
@@ -19,7 +22,7 @@ def create_product(
     with get_db() as db:
         if db.query(Product).filter(Product.sku == sku).first():
             raise ProductError(f"Product with SKU {sku} already exists")
-        
+
         product = Product(
             name=name,
             sku=sku,
@@ -30,20 +33,24 @@ def create_product(
         db.add(product)
         return product
 
+
 def get_product(product_id: int) -> Optional[Product]:
     """Get a product by ID."""
     with get_db() as db:
         return db.query(Product).filter(Product.id == product_id).first()
+
 
 def get_product_by_sku(sku: str) -> Optional[Product]:
     """Get a product by SKU."""
     with get_db() as db:
         return db.query(Product).filter(Product.sku == sku).first()
 
+
 def list_products() -> List[Product]:
     """List all products."""
     with get_db() as db:
         return db.query(Product).all()
+
 
 def search_products(query: str) -> List[Product]:
     """Search products by name or SKU."""
@@ -54,6 +61,7 @@ def search_products(query: str) -> List[Product]:
                 Product.sku.ilike(f"%{query}%")
             )
         ).all()
+
 
 def update_product(
     product_id: int,
@@ -67,7 +75,7 @@ def update_product(
         product = db.query(Product).filter(Product.id == product_id).first()
         if not product:
             raise ProductError(f"Product with ID {product_id} not found")
-        
+
         if name:
             product.name = name
         if price is not None:
@@ -76,8 +84,9 @@ def update_product(
             product.description = description
         if quantity is not None:
             product.quantity = quantity
-        
+
         return product
+
 
 def delete_product(product_id: int) -> None:
     """Delete a product."""
@@ -85,8 +94,9 @@ def delete_product(product_id: int) -> None:
         product = db.query(Product).filter(Product.id == product_id).first()
         if not product:
             raise ProductError(f"Product with ID {product_id} not found")
-        
+
         db.delete(product)
+
 
 def adjust_stock(product_id: int, quantity_change: int) -> Product:
     """Adjust product stock quantity."""
@@ -94,10 +104,10 @@ def adjust_stock(product_id: int, quantity_change: int) -> Product:
         product = db.query(Product).filter(Product.id == product_id).first()
         if not product:
             raise ProductError(f"Product with ID {product_id} not found")
-        
+
         new_quantity = product.quantity + quantity_change
         if new_quantity < 0:
             raise ProductError("Insufficient stock")
-        
+
         product.quantity = new_quantity
         return product

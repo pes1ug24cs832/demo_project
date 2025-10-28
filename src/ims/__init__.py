@@ -1,15 +1,19 @@
 """Models for the IMS application."""
 from datetime import datetime
-from sqlalchemy import Column, Integer, String, Float, DateTime, ForeignKey, Enum
-from sqlalchemy.orm import relationship
 import enum
+from sqlalchemy import (
+    Column, Integer, String, Float, DateTime, ForeignKey, Enum
+)
+from sqlalchemy.orm import relationship
 
 from .database import Base
+
 
 class UserRole(enum.Enum):
     """User roles in the system."""
     ADMIN = "admin"
     USER = "user"
+
 
 class User(Base):
     """User model for authentication."""
@@ -20,6 +24,7 @@ class User(Base):
     password_hash = Column(String, nullable=False)
     role = Column(Enum(UserRole), nullable=False, default=UserRole.USER)
     created_at = Column(DateTime, default=datetime.utcnow)
+
 
 class Product(Base):
     """Product model for inventory items."""
@@ -32,7 +37,12 @@ class Product(Base):
     price = Column(Float, nullable=False)
     quantity = Column(Integer, default=0)
     created_at = Column(DateTime, default=datetime.utcnow)
-    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    updated_at = Column(
+        DateTime,
+        default=datetime.utcnow,
+        onupdate=datetime.utcnow
+    )
+
 
 class Supplier(Base):
     """Supplier model for product vendors."""
@@ -46,6 +56,7 @@ class Supplier(Base):
     address = Column(String)
     created_at = Column(DateTime, default=datetime.utcnow)
 
+
 class Order(Base):
     """Order model for purchase and sales transactions."""
     __tablename__ = "orders"
@@ -56,9 +67,10 @@ class Order(Base):
     status = Column(String, nullable=False)  # "pending", "completed", "cancelled"
     total_amount = Column(Float, nullable=False)
     created_at = Column(DateTime, default=datetime.utcnow)
-    
+
     supplier = relationship("Supplier")
     items = relationship("OrderItem", back_populates="order")
+
 
 class OrderItem(Base):
     """OrderItem model for items in an order."""
@@ -69,6 +81,6 @@ class OrderItem(Base):
     product_id = Column(Integer, ForeignKey("products.id"))
     quantity = Column(Integer, nullable=False)
     price = Column(Float, nullable=False)
-    
+
     order = relationship("Order", back_populates="items")
     product = relationship("Product")
